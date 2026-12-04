@@ -57,6 +57,8 @@ public class StoreScreen extends Screen {
     private int top;
 
     private EditBox search;
+    private Button sortButton;
+    private Button modeButton;
     private final List<ItemStack> allItems = new ArrayList<ItemStack>();
 
     public StoreScreen(Player player) {
@@ -92,7 +94,7 @@ public class StoreScreen extends Screen {
         });
         addRenderableWidget(search);
 
-        addRenderableWidget(Button.builder(Component.literal("Sort"), button -> {
+        sortButton = Button.builder(Component.literal("Sort"), button -> {
             ExtendedStorage s = storage();
             if (s != null) {
                 ExtendedStorage.SortMode next = s.getSortMode().next();
@@ -100,12 +102,14 @@ public class StoreScreen extends Screen {
                     ActionMessage.Action.SET_SORT, next.ordinal(), "", null,
                     player.level().registryAccess()));
             }
-        }).bounds(left + 162, top + 20, 86, 16).build());
+        }).bounds(left + 162, top + 20, 86, 16).build();
+        addRenderableWidget(sortButton);
 
-        addRenderableWidget(Button.builder(Component.literal("Stored"), button -> {
+        modeButton = Button.builder(Component.literal("All items"), button -> {
             showAllItems = !showAllItems;
             page = 0;
-        }).bounds(left + 8, top + 40, 86, 20).build());
+        }).bounds(left + 8, top + 40, 86, 20).build();
+        addRenderableWidget(modeButton);
 
         addRenderableWidget(Button.builder(Component.literal("<"), button -> {
             page = Math.max(0, page - 1);
@@ -161,10 +165,9 @@ public class StoreScreen extends Screen {
                 return result;
             }
             for (Integer index : store.getFiltered()) {
-                ItemStack stack = store.getStack(index);
-                if (!stack.isEmpty()) {
-                    result.add(stack);
-                }
+                // Keep one entry per filtered index so the rendered grid and
+                // clickItem() address exactly the same positions.
+                result.add(store.getStack(index));
             }
         }
         return result;
@@ -217,15 +220,25 @@ public class StoreScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Screen.render() calls renderBackground() before drawing the widgets,
+        // so the panel painted here sits underneath the search box and buttons.
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, COLOR_BACKGROUND);
         graphics.fill(left + 2, top + 2, left + PANEL_WIDTH - 2, top + PANEL_HEIGHT - 2, COLOR_PANEL);
-
         graphics.drawString(this.font, "Infinite Inventory", left + 8, top + 7, COLOR_TEXT_LIGHT);
-        graphics.drawString(this.font, showAllItems ? "All items" : "Stored items",
-            left + 14, top + 46, COLOR_TEXT_LIGHT);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        ExtendedStorage store = storage();
+        if (sortButton != null && store != null) {
+            sortButton.setMessage(Component.literal("Sort: " + store.getSortMode().label()));
+        }
+        if (modeButton != null) {
+            modeButton.setMessage(Component.literal(showAllItems ? "Stored items" : "All items"));
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
 
         List<ItemStack> list = currentList();
         int pages = pageCount(list.size());

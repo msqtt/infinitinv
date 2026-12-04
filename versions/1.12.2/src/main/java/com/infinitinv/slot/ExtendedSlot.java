@@ -71,11 +71,20 @@ public class ExtendedSlot extends Slot {
             // the server; accepting vanilla's per-slot sync would corrupt it.
             return;
         }
+        if (stack == null) {
+            stack = ItemStack.EMPTY;
+        }
         int absolute = getAbsoluteIndex();
         if (absolute < 0) {
+            // Empty cell of the current page: vanilla clears the cursor right
+            // after this call, so dropping the stack here would destroy it.
+            if (!stack.isEmpty()) {
+                storage().add(stack);
+                sync();
+            }
             return;
         }
-        storage().setStack(absolute, stack == null ? ItemStack.EMPTY : stack);
+        storage().setStack(absolute, stack);
         sync();
     }
 
@@ -103,6 +112,11 @@ public class ExtendedSlot extends Slot {
     @Override
     public int getSlotStackLimit() {
         return 64;
+    }
+
+    @Override
+    public int getItemStackLimit(ItemStack stack) {
+        return stack.getMaxStackSize();
     }
 
     @Override

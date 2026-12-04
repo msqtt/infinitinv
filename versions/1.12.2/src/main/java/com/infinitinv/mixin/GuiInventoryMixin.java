@@ -37,9 +37,11 @@ public abstract class GuiInventoryMixin {
         FontRenderer font = mc.fontRenderer;
         String text = (store.getPage() + 1) + "/" + store.pageCount();
         // The coordinates inside this method are relative to the panel origin.
-        font.drawStringWithShadow(text, 150 - font.getStringWidth(text), 74, 0x404040);
-        drawArrow(font, 8, "<");
-        drawArrow(font, 20, ">");
+        // The buttons sit on the empty strip right of the armour column, above
+        // the main inventory grid, so they never cover a vanilla slot.
+        font.drawStringWithShadow(text, 144 - font.getStringWidth(text), 70, 0x404040);
+        drawArrow(font, 148, "<");
+        drawArrow(font, 162, ">");
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
@@ -58,10 +60,10 @@ public abstract class GuiInventoryMixin {
         int left = self.getGuiLeft();
         int top = self.getGuiTop();
         int delta = 0;
-        if (mouseX >= left + 8 && mouseX < left + 18 && mouseY >= top + 68 && mouseY < top + 80) {
+        if (mouseX >= left + 146 && mouseX < left + 156 && mouseY >= top + 68 && mouseY < top + 78) {
             delta = -1;
-        } else if (mouseX >= left + 20 && mouseX < left + 30
-            && mouseY >= top + 68 && mouseY < top + 80) {
+        } else if (mouseX >= left + 160 && mouseX < left + 170
+            && mouseY >= top + 68 && mouseY < top + 78) {
             delta = 1;
         } else {
             return;

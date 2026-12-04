@@ -28,6 +28,8 @@ public class InfiniteInv {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(
+            new com.infinitinv.event.ServerEvents());
         if (event.getSide() == Side.CLIENT) {
             com.infinitinv.client.ClientHooks.init();
         }

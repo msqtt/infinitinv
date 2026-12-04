@@ -167,7 +167,7 @@ public class ActionMessage implements IMessage {
                 case REMOVE: {
                     ItemStack taken = storage.removeOne(message.getIndex());
                     if (taken != null && !taken.isEmpty()) {
-                        player.inventory.addItemStackToInventory(taken);
+                        giveToPlayer(player, taken);
                     }
                     break;
                 }
@@ -176,6 +176,38 @@ public class ActionMessage implements IMessage {
             }
             InfinitInvNet.sendSnapshotTo(player);
             return null;
+        }
+    }
+
+    /**
+     * Hands a stack taken out of the store to the player. Only the hotbar
+     * (slots 0-8) is used: the vanilla main-inventory slots 9-35 are replaced
+     * by the store and invisible, so anything placed there would be stranded.
+     * Whatever does not fit is dropped at the player's feet, never deleted.
+     */
+    private static void giveToPlayer(EntityPlayerMP player, ItemStack stack) {
+        for (int i = 0; i < 9 && !stack.isEmpty(); i++) {
+            ItemStack existing = player.inventory.getStackInSlot(i);
+            if (!existing.isEmpty() && ItemStack.areItemsEqual(existing, stack)
+                && ItemStack.areItemStackTagsEqual(existing, stack)
+                && existing.getCount() < existing.getMaxStackSize()) {
+                int move = Math.min(existing.getMaxStackSize() - existing.getCount(), stack.getCount());
+                existing.grow(move);
+                stack.shrink(move);
+                player.inventory.setInventorySlotContents(i, existing);
+            }
+        }
+        for (int i = 0; i < 9 && !stack.isEmpty(); i++) {
+            if (player.inventory.getStackInSlot(i).isEmpty()) {
+                player.inventory.setInventorySlotContents(i, stack.copy());
+                stack.setCount(0);
+            }
+        }
+        if (!stack.isEmpty()) {
+            player.dropItem(stack, false);
+        }
+        if (player.openContainer != null) {
+            player.openContainer.detectAndSendChanges();
         }
     }
 }

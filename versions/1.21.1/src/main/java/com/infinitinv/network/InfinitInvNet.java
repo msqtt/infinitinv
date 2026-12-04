@@ -18,22 +18,24 @@ import net.minecraftforge.network.SimpleChannel;
 public class InfinitInvNet {
 
     public static final SimpleChannel CHANNEL = net.minecraftforge.network.ChannelBuilder
-        .named(ResourceLocation.parse("infinitinv"))
+        .named(ResourceLocation.fromNamespaceAndPath("infinitinv", "main"))
         .networkProtocolVersion(1)
-        .clientAcceptedVersions(Channel.VersionTest.ACCEPT_MISSING)
-        .serverAcceptedVersions(Channel.VersionTest.ACCEPT_MISSING)
+        .clientAcceptedVersions(Channel.VersionTest.exact(1).or(Channel.VersionTest.ACCEPT_MISSING))
+        .serverAcceptedVersions(Channel.VersionTest.exact(1).or(Channel.VersionTest.ACCEPT_MISSING))
         .simpleChannel();
 
     public static void register() {
         CHANNEL.messageBuilder(SyncStorageMessage.class)
+            .direction(net.minecraft.network.protocol.PacketFlow.CLIENTBOUND)
             .encoder(SyncStorageMessage::encode)
             .decoder(SyncStorageMessage::decode)
-            .consumer(SyncStorageMessage::handle)
+            .consumerMainThread(SyncStorageMessage::handle)
             .add();
         CHANNEL.messageBuilder(ActionMessage.class)
+            .direction(net.minecraft.network.protocol.PacketFlow.SERVERBOUND)
             .encoder(ActionMessage::encode)
             .decoder(ActionMessage::decode)
-            .consumer(ActionMessage::handle)
+            .consumerMainThread(ActionMessage::handle)
             .add();
     }
 

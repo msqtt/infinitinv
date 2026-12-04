@@ -113,7 +113,7 @@ public class ActionMessage {
             case REMOVE: {
                 ItemStack taken = storage.removeOne(message.index);
                 if (!taken.isEmpty()) {
-                    player.getInventory().add(taken);
+                    giveToPlayer(player, taken);
                 }
                 break;
             }
@@ -125,5 +125,38 @@ public class ActionMessage {
         // Every action ends with a fresh snapshot, so the client mirror
         // always matches the server state.
         InfinitInvNet.sendSnapshotTo(player);
+    }
+
+    /**
+     * Hands a stack taken out of the store to the player. Only the hotbar
+     * (slots 0-8) is used: the vanilla main-inventory slots 9-35 are replaced
+     * by the store and invisible, so anything placed there would be stranded.
+     * Whatever does not fit is dropped at the player's feet, never deleted.
+     */
+    private static void giveToPlayer(ServerPlayer player, ItemStack stack) {
+        net.minecraft.world.entity.player.Inventory inv = player.getInventory();
+        for (int i = 0; i < 9 && !stack.isEmpty(); i++) {
+            ItemStack existing = inv.getItem(i);
+            if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, stack)
+                && existing.getCount() < existing.getMaxStackSize()) {
+                int move = Math.min(existing.getMaxStackSize() - existing.getCount(), stack.getCount());
+                existing.grow(move);
+                stack.shrink(move);
+                inv.setItem(i, existing);
+            }
+        }
+        for (int i = 0; i < 9 && !stack.isEmpty(); i++) {
+            if (inv.getItem(i).isEmpty()) {
+                inv.setItem(i, stack.copy());
+                stack.setCount(0);
+            }
+        }
+        if (!stack.isEmpty()) {
+            player.drop(stack, false);
+        }
+        player.inventoryMenu.broadcastChanges();
+        if (player.containerMenu != player.inventoryMenu) {
+            player.containerMenu.broadcastChanges();
+        }
     }
 }

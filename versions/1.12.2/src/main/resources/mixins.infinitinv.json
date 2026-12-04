@@ -6,7 +6,8 @@
   "refmap": "mixins.infinitinv.refmap.json",
   "mixins": [
     "PlayerMixin",
-    "ContainerPlayerMixin"
+    "ContainerPlayerMixin",
+    "InventoryPlayerMixin"
   ],
   "client": [
     "GuiInventoryMixin"

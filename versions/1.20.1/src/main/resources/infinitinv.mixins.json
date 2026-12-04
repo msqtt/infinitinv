@@ -6,7 +6,8 @@
   "refmap": "infinitinv.refmap.json",
   "mixins": [
     "PlayerMixin",
-    "InventoryMenuMixin"
+    "InventoryMenuMixin",
+    "InventoryMixin"
   ],
   "client": [
     "InventoryScreenMixin"

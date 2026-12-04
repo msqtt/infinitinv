@@ -3,6 +3,40 @@
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.2.5] - 2026-12-03
+
+### Fixed
+- **Items were destroyed when placed into an empty store cell.** `ExtendedSlot`
+  ignored writes to a display position that mapped to no absolute index, while
+  vanilla cleared the cursor / shrank the source stack right afterwards. Both
+  clicking an empty cell and shift-clicking from the hotbar into the main
+  inventory therefore deleted the item. Empty cells now append to the store.
+- **Items taken out of the store vanished or became unreachable.** The `REMOVE`
+  action used `Inventory.add`, which fills the invisible vanilla main-inventory
+  slots 9-35 first and silently drops the stack when the inventory is full.
+  Taken items now go to the hotbar only, and whatever does not fit is dropped
+  at the player's feet instead of being deleted.
+- **The dedicated screen hid its own controls (1.20.1 / 1.21.1).** The panel
+  background was painted after `super.render`, covering the search box and all
+  buttons. It is now drawn in `renderBackground`, before the widgets.
+- **The dedicated screen was off-screen (1.12.2).** The panel origin was computed
+  from the raw pixel size (`displayWidth`/`displayHeight`) instead of the scaled
+  GUI size, pushing it outside the visible area at any GUI scale above 1.
+- **The store looked empty after joining (1.12.2).** No snapshot was ever sent
+  on login. Login, respawn and dimension-change events now push the store on
+  all three versions, so the mirror is also refilled after death.
+- **Picked-up and /given items were stranded.** `Inventory.add` still filled the
+  invisible vanilla main-inventory slots 9-35. A new `InventoryMixin`
+  (`InventoryPlayerMixin` on 1.12.2) fills the hotbar first and routes everything
+  else into the store, so picking items up works again.
+- Emptied store entries are removed instead of leaving `EMPTY` holes, so the
+  list stays compact and absolute indices do not drift.
+- Slot stack limits respect the item's own maximum (16 / 1) instead of always
+  allowing 64.
+- The 1.21.1 mixin config declares `JAVA_21` compatibility, matching the class
+  file version of the game.
+- The 1.12.2 inventory page buttons no longer overlap the boots armour slot.
+
 ## [1.2.4] - 2026-10-25
 
 ### Fixed

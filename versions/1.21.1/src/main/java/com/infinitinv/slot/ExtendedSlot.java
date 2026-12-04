@@ -56,11 +56,21 @@ public class ExtendedSlot extends Slot {
 
     @Override
     public void set(ItemStack stack) {
+        if (stack == null) {
+            stack = ItemStack.EMPTY;
+        }
         int absolute = getAbsoluteIndex();
         if (absolute < 0) {
+            // The display position is an empty cell of the current page.
+            // Vanilla clears the cursor / shrinks the source stack right after
+            // this call, so dropping the stack here would destroy the item.
+            // Append it to the store instead.
+            if (!stack.isEmpty()) {
+                storage().add(stack);
+            }
             return;
         }
-        storage().setStack(absolute, stack == null ? ItemStack.EMPTY : stack);
+        storage().setStack(absolute, stack);
     }
 
     @Override
@@ -86,6 +96,11 @@ public class ExtendedSlot extends Slot {
     @Override
     public int getMaxStackSize() {
         return 64;
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return stack.getMaxStackSize();
     }
 
     @Override

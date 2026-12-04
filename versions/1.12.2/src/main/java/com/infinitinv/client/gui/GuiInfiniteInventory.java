@@ -83,8 +83,11 @@ public class GuiInfiniteInventory extends GuiScreen {
     public void initGui() {
         this.buttonList.clear();
         this.mc = net.minecraft.client.Minecraft.getMinecraft();
-        this.guiLeft = (this.mc.displayWidth - PANEL_WIDTH) / 2;
-        this.guiTop = (this.mc.displayHeight - PANEL_HEIGHT) / 2;
+        // GUI coordinates are scaled, not raw pixels: using displayWidth /
+        // displayHeight would push the whole panel off-screen at any GUI scale
+        // other than 1.
+        this.guiLeft = (this.width - PANEL_WIDTH) / 2;
+        this.guiTop = (this.height - PANEL_HEIGHT) / 2;
         if (storage() != null) {
             this.query = storage().getQuery();
         }

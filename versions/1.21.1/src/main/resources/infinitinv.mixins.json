@@ -2,11 +2,12 @@
   "required": true,
   "minVersion": "0.8.5",
   "package": "com.infinitinv.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "refmap": "infinitinv.refmap.json",
   "mixins": [
     "PlayerMixin",
-    "InventoryMenuMixin"
+    "InventoryMenuMixin",
+    "InventoryMixin"
   ],
   "client": [
     "InventoryScreenMixin"

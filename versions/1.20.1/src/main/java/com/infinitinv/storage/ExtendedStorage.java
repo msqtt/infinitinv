@@ -121,34 +121,42 @@ public class ExtendedStorage {
         if (absoluteIndex < 0 || absoluteIndex >= items.size()) {
             return;
         }
-        items.set(absoluteIndex, stack == null ? ItemStack.EMPTY : stack);
+        // An empty stack removes the entry instead of leaving a hole, so the
+        // store stays compact and absolute indices never drift apart.
+        if (stack == null || stack.isEmpty()) {
+            items.remove(absoluteIndex);
+        } else {
+            items.set(absoluteIndex, stack);
+        }
         recomputeFilter();
         dirty = true;
     }
 
-    /** Appends a stack, merging it into an existing identical entry if there is one. */
+    /**
+     * Takes ownership of {@code stack}: merges it into existing identical
+     * entries, then appends any remainder as legal-sized stacks. The source
+     * stack is always emptied so the caller never sees a leftover it would
+     * otherwise drop (and the player would pick straight back up).
+     */
     public void add(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; i < items.size() && !stack.isEmpty(); i++) {
             ItemStack existing = items.get(i);
             if (existing != null && !existing.isEmpty() && areSame(existing, stack)) {
-                int max = Math.max(existing.getMaxStackSize(), stack.getMaxStackSize());
+                int max = Math.min(existing.getMaxStackSize(), stack.getMaxStackSize());
                 int room = max - existing.getCount();
                 if (room > 0) {
                     int move = Math.min(room, stack.getCount());
-                    existing.setCount(existing.getCount() + move);
+                    existing.grow(move);
                     stack.shrink(move);
-                    if (stack.isEmpty()) {
-                        recomputeFilter();
-                        dirty = true;
-                        return;
-                    }
                 }
             }
         }
-        items.add(stack.copy());
+        while (!stack.isEmpty()) {
+            items.add(stack.split(Math.min(stack.getCount(), stack.getMaxStackSize())));
+        }
         recomputeFilter();
         dirty = true;
     }
